@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Swachh: Jabalpur — Civic Sanitation &amp; 3D Digital Twin</title>
+  <meta name="description" content="A bilingual SaaS civic web platform for Jabalpur sanitation: 3D Three.js Digital Twin, Leaflet hotspot map, anti-fake citizen reporting, 3D AI waste sorter, route optimizer, and ward impact analytics." />
+
+  <!-- Fonts: Plus Jakarta Sans, Noto Sans Devanagari & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Frosted-Glass SaaS Civic Header -->
+  <header class="topbar" role="banner">
+    <div class="topbar-glass-layer">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="36" height="36" rx="10" fill="url(#swachhGrad)" />
+              <path d="M18 8C13.5 11.5 11 15.8 11 20C11 23.866 14.134 27 18 27C21.866 27 25 23.866 25 20C25 15.8 22.5 11.5 18 8Z" fill="white" fill-opacity="0.95"/>
+              <path d="M18 13.5V23.5M18 18.5L21.5 15.5M18 20.5L14.5 17.5" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="swachhGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#10B981"/>
+                  <stop offset="1" stop-color="#047857"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title" data-i18n="appTitle">Project Swachh: Jabalpur</h1>
+            <p class="brand-subtitle" data-i18n="appSubtitle">Civic Sanitation Intelligence &amp; 3D Digital Twin • MP</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="points-chip" id="mobilePointsBtn" title="View Eco-Rewards">
+            <span class="points-chip-icon" aria-hidden="true">🌿</span>
+            <span class="points-chip-value mono" id="headerPointsValue">120</span>
+            <span class="points-chip-label" data-i18n="pointsShort">Pts</span>
+          </button>
+
+          <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle light and dark theme" title="Toggle Night Command Center">
+            <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+            <span class="theme-toggle-text" id="themeToggleText" data-i18n="themeDarkShort">Dark</span>
+          </button>
+
+          <button type="button" class="lang-toggle" id="langToggleBtn" aria-label="Switch language between English and Hindi">
+            <span class="lang-pill" id="langEnPill">EN</span>
+            <span class="lang-divider">/</span>
+            <span class="lang-pill" id="langHiPill">हिंदी</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Jabalpur Weather, AQI & Sanitation Risk Strip -->
+      <div class="weather-strip" id="weatherWidget" role="region" aria-label="Jabalpur Weather and Sanitation Risk">
+        <div class="weather-strip-inner">
+          <div class="weather-primary">
+            <span class="live-badge" id="weatherLiveBadge">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span data-i18n="liveLabel">LIVE</span>
+            </span>
+            <span class="source-badge source-live" data-i18n="badgeLivePublic">LIVE PUBLIC DATA</span>
+            <span class="weather-title" data-i18n="weatherWidgetTitle">Jabalpur Live Telemetry:</span>
+            <span class="weather-metrics mono skeleton-box" id="weatherMetricsText" data-i18n="weatherLoading">Fetching Open-Meteo...</span>
+            <span class="aqi-pill aqi-moderate mono skeleton-box" id="aqiPill" title="Live Open-Meteo Air Quality">AQI --</span>
+            <span class="weather-risk-pill risk-normal" id="weatherRiskPill" data-i18n="riskNormal">Normal Drainage</span>
+          </div>
+
+          <div class="weather-secondary">
+            <span class="ist-clock-pill mono" id="istClockText" aria-label="Live Jabalpur IST time">--:--:-- IST</span>
+            <span class="weather-sync-time" id="weatherSyncText" data-live-ts="" data-live-prefix="synced">
+              Last synced with Jabalpur weather station: Just now
+            </span>
+            <button type="button" class="btn btn-ghost btn-xs weather-sim-btn" id="refreshLiveBtn" data-i18n="refreshLiveBtn">
+              ↻ Refresh Live
+            </button>
+            <button type="button" class="btn btn-ghost btn-xs weather-sim-btn" id="toggleRainSimBtn" data-i18n="simRainBtn">
+              🌧️ Simulate Rain Alert
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pill-Shaped Segmented Navigation Tabs (Sticky Topbar on Desktop, Fixed Bottom Bar on Mobile) -->
+    <nav class="nav-tabs" aria-label="Primary dashboard views">
+      <div class="nav-tabs-inner">
+        <div class="segmented-tabs">
+          <button type="button" class="nav-tab active" data-tab="home" id="tabBtnHome">
+            <span class="tab-icon" aria-hidden="true">🏠</span>
+            <span class="nav-tab-label" data-i18n="tabHome">Home</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="map" id="tabBtnMap">
+            <span class="tab-icon" aria-hidden="true">🗺️</span>
+            <span class="nav-tab-label" data-i18n="tabMap">Hotspot Map</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="complaints" id="tabBtnComplaints">
+            <span class="tab-icon" aria-hidden="true">📢</span>
+            <span class="nav-tab-label" data-i18n="tabComplaints">Report Waste</span>
+            <span class="tab-badge mono" id="complaintCountBadge">3</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="sorter" id="tabBtnSorter">
+            <span class="tab-icon" aria-hidden="true">♻️</span>
+            <span class="nav-tab-label" data-i18n="tabSorter">AI Sorter</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="admin" id="tabBtnAdmin">
+            <span class="tab-icon" aria-hidden="true">🚛</span>
+            <span class="nav-tab-label" data-i18n="tabAdmin">Admin Route</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="impact" id="tabBtnImpact">
+            <span class="tab-icon" aria-hidden="true">📊</span>
+            <span class="nav-tab-label" data-i18n="tabImpact">City Impact</span>
+          </button>
+          <button type="button" class="nav-tab nav-tab-mobile-only" data-tab="rewards" id="tabBtnRewards">
+            <span class="tab-icon" aria-hidden="true">🏆</span>
+            <span class="nav-tab-label" data-i18n="tabRewards">Eco-Rewards</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Dashboard Layout -->
+  <div class="dashboard-shell">
+    <main class="main-content" id="mainContent">
+
+      <!-- Global Prototype Disclaimer Banner -->
+      <div class="disclaimer-banner" role="note">
+        <span class="disclaimer-icon" aria-hidden="true">ℹ️</span>
+        <p class="disclaimer-text" data-i18n="disclaimerBanner">
+          Simulated Data / Prototype Demonstration: Municipal truck positions, complaint records, AI sorting, and impact metrics are prototype simulations (Live weather via Open-Meteo). Zero PII is collected.
+        </p>
+      </div>
+
+      <!-- Real-Time Civic Telemetry Feed Strip -->
+      <div class="live-feed-bar" role="status" aria-live="polite">
+        <span class="live-badge">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span data-i18n="liveFeedTag">REAL-TIME FEED</span>
+        </span>
+        <span class="live-feed-message" id="liveFeedLatestText">Connecting to Jabalpur live telemetry...</span>
+        <span class="live-feed-time mono" id="liveFeedLatestTime" data-live-ts="" data-live-prefix="event">Just now</span>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <section class="kpi-grid" aria-label="Sanitation metrics overview">
+        <article class="kpi-card">
+          <div class="kpi-top-row">
+            <div class="kpi-label" data-i18n="kpiOverflowing">Overflowing Spots</div>
+            <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+          </div>
+          <div class="kpi-value kpi-danger mono" id="kpiOverflowingCount">5</div>
+          <div class="kpi-meta" data-i18n="kpiNeedsAction">Simulated urgent pickups</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top-row">
+            <div class="kpi-label" data-i18n="kpiScheduled">Collection Scheduled</div>
+            <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+          </div>
+          <div class="kpi-value kpi-warn mono" id="kpiScheduledCount">3</div>
+          <div class="kpi-meta" data-i18n="kpiEnRoute">Simulated ward route assigned</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top-row">
+            <div class="kpi-label" data-i18n="kpiCleared">Cleared Today</div>
+            <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+          </div>
+          <div class="kpi-value kpi-success mono" id="kpiClearedCount">4</div>
+          <div class="kpi-meta" data-i18n="kpiVerified">Simulated clean zones</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top-row">
+            <div class="kpi-label" data-i18n="kpiReports">Citizen Reports</div>
+            <span class="source-badge source-sim" id="kpiReportsSourceBadge" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+          </div>
+          <div class="kpi-value kpi-primary mono" id="kpiTotalReports">3</div>
+          <div class="kpi-meta" data-i18n="kpiTracked">Prototype + user tracking IDs</div>
+        </article>
+      </section>
+
+      <!-- VIEW 0: UNIFIED HOME BENTO DASHBOARD (DEFAULT LANDING SCREEN) -->
+      <section class="view-panel active" id="view-home" aria-labelledby="homeHeroHeading">
+        <div class="bento-grid home-bento">
+          <!-- Modern Civic Hero Banner (12 cols) -->
+          <div class="bento-span-12 home-hero-card">
+            <div class="home-hero-mesh" aria-hidden="true"></div>
+            <div class="home-hero-content">
+              <div class="home-hero-top">
+                <span class="hero-platform-pill" data-i18n="heroPlatformBadge">✨ Reimagining Jabalpur • Civic AI Platform</span>
+                <span class="live-badge">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span data-i18n="liveLabel">LIVE</span>
+                </span>
+                <span class="source-badge source-live" data-i18n="badgeLivePublic">LIVE PUBLIC DATA</span>
+                <span class="home-weather-badge mono" id="homeWeatherBadge">25.8°C • Normal Drainage</span>
+              </div>
+              <h2 class="home-hero-title" id="homeHeroHeading" data-i18n="homeHeroTitle">
+                Project Swachh: Reimagining Jabalpur Sanitation
+              </h2>
+              <p class="home-hero-subtitle" data-i18n="homeHeroSubtitle">
+                Real-time ward hotspot intelligence, 3D Three.js digital twin, anti-fake citizen reporting, and municipal route optimization across 18 Jabalpur localities.
+              </p>
+              <div class="home-hero-actions">
+                <button type="button" class="btn btn-sm home-hero-btn-primary" id="homeHeroReportBtn" data-i18n="homeHeroPrimaryCta">
+                  + Report a Hotspot
+                </button>
+                <button type="button" class="btn btn-sm home-hero-btn-outline" id="homeHero3dBtn" data-i18n="homeHeroSecondaryCta">
+                  🧊 Explore 3D Digital Twin
+                </button>
+                <button type="button" class="btn btn-sm home-hero-btn-ghost" id="homeHeroMapBtn" data-i18n="homeViewMapBtn">
+                  View Full Map →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- At-a-Glance 4-Card Bento Summary Row (3 cols each) -->
+          <article class="bento-span-3 home-stat-card">
+            <div class="home-stat-head">
+              <span class="home-stat-label" data-i18n="homeCardHotspotsLabel">Active Garbage Hotspots</span>
+              <span class="home-stat-icon" aria-hidden="true">📍</span>
+            </div>
+            <div class="home-stat-value mono" id="homeHotspotsValue">5 / 4</div>
+            <div class="home-stat-sub" id="homeHotspotsSub">5 Overflowing • 4 Cleared</div>
+            <div class="home-card-badge-row"><span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span></div>
+          </article>
+
+          <article class="bento-span-3 home-stat-card">
+            <div class="home-stat-head">
+              <span class="home-stat-label" data-i18n="homeCardReportsLabel">Citizen Reports Today</span>
+              <span class="home-stat-icon" aria-hidden="true">📢</span>
+            </div>
+            <div class="home-stat-value mono" id="homeReportsValue">3</div>
+            <div class="home-stat-sub" id="homeReportsSub">Latest: Badanpur</div>
+            <div class="home-card-badge-row"><span class="source-badge source-sim" id="homeReportsSourceBadge" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span></div>
+          </article>
+
+          <article class="bento-span-3 home-stat-card">
+            <div class="home-stat-head">
+              <span class="home-stat-label" data-i18n="homeCardFleetLabel">Fleet &amp; Route Status</span>
+              <span class="home-stat-icon" aria-hidden="true">🚛</span>
+            </div>
+            <div class="home-stat-value mono" id="homeFleetValue">4 Trucks</div>
+            <div class="home-stat-sub" id="homeFleetSub">Optimizer ready • ~22% est. savings</div>
+            <div class="home-card-badge-row"><span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span></div>
+          </article>
+
+          <article class="bento-span-3 home-stat-card">
+            <div class="home-stat-head">
+              <span class="home-stat-label" data-i18n="homeCardPointsLabel">My Swachh Points</span>
+              <span class="home-stat-icon" aria-hidden="true">🌿</span>
+            </div>
+            <div class="home-stat-value mono" id="homePointsValue">120 Pts</div>
+            <div class="home-stat-sub" id="homeBadgeLevelSub">🌱 Level 1 • Swachh Rookie</div>
+            <div class="home-card-badge-row"><span class="source-badge source-user" data-i18n="badgeUserShort">USER SUBMITTED</span></div>
+          </article>
+
+          <!-- Interactive Mini-Previews (6 cols each) -->
+          <div class="bento-span-6 card home-preview-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="homeSnapshotTitle">Mini Hotspot Snapshot</h3>
+                <p class="card-subtitle" data-i18n="homeSnapshotSub">Top 3 urgent overflowing localities in Jabalpur</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-xs" id="homeViewMapBtn" data-i18n="homeViewMapBtn">
+                View Full Map →
+              </button>
+            </div>
+            <ul class="home-mini-list" id="homeUrgentHotspotsList"></ul>
+          </div>
+
+          <div class="bento-span-6 card home-preview-card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" data-i18n="homeActivityTitle">Recent Citizen Activity Feed</h3>
+                <p class="card-subtitle" data-i18n="homeActivitySub">Latest 3 reports and cleared pickups</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-xs" id="homeReportWasteBtn" data-i18n="homeReportBtn">
+                + Report Waste
+              </button>
+            </div>
+            <ul class="home-mini-list" id="homeRecentActivityList"></ul>
+          </div>
+
+          <!-- Quick Tools Strip (6 cols each) -->
+          <button type="button" class="bento-span-6 home-tool-card" id="homeLaunchSorterBtn">
+            <div class="home-tool-icon" aria-hidden="true">♻️</div>
+            <div class="home-tool-body">
+              <div class="home-tool-title" data-i18n="homeToolSorterTitle">AI Waste Sorter &amp; 3D Bin</div>
+              <div class="home-tool-desc" data-i18n="homeToolSorterDesc">Identify Blue, Green, or Red 3D bin &amp; earn +10 Pts</div>
+            </div>
+            <span class="home-tool-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" class="bento-span-6 home-tool-card" id="homeLaunchAdminBtn">
+            <div class="home-tool-icon" aria-hidden="true">🧭</div>
+            <div class="home-tool-body">
+              <div class="home-tool-title" data-i18n="homeToolAdminTitle">Admin Route Optimizer</div>
+              <div class="home-tool-desc" data-i18n="homeToolAdminDesc">Dispatch JMC trucks from depot &amp; clear routes</div>
+            </div>
+            <span class="home-tool-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <!-- Home View Simulated Prototype Notice (12 cols) -->
+          <div class="bento-span-12 home-sim-notice" role="note">
+            <span aria-hidden="true">ℹ️</span>
+            <span data-i18n="homeSimNotice">Simulated Prototype Data: Civic hotspots, complaint records, fleet counts, and AI sorting are simulated for demonstration (Live weather &amp; AQI via Open-Meteo).</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: JABALPUR GARBAGE HOTSPOT MAP (WITH 2D / 3D VIEW SWITCHER) -->
+      <section class="view-panel" id="view-map" aria-labelledby="mapHeading">
+        <div id="citizenMapMount">
+          <div class="card map-card" id="sharedMapCard">
+            <div class="card-header map-header">
+              <div>
+                <div class="heading-with-live">
+                  <h2 class="card-title" id="mapHeading" data-i18n="mapTitle">Jabalpur Garbage Hotspot Map</h2>
+                  <span class="live-badge">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span data-i18n="liveLabel">LIVE</span>
+                  </span>
+                  <span class="source-badge source-sim" id="mapHeaderSourceBadge" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+                </div>
+                <p class="card-subtitle" id="mapSubtitleEl" data-i18n="mapSubtitle">
+                  Live civic view centered on Jabalpur (23.1815° N, 79.9864° E). Click any marker to inspect status or report issues.
+                </p>
+              </div>
+              <div class="map-actions-row">
+                <button type="button" class="btn btn-outline btn-sm" id="mapSwitchTo3dBtn" data-i18n="switchTo3dBtn">
+                  🧊 3D City View
+                </button>
+                <span class="depot-badge hidden" id="depotBadge">🏛️ <span data-i18n="depotLabel">Depot (23.1686, 79.9318)</span></span>
+                <button type="button" class="btn btn-primary btn-sm" id="goToReportFromMapBtn">
+                  <span>+</span> <span data-i18n="quickReportBtn">Report Waste (+25 Pts)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Weather-Triggered Low-Lying Risk Alert Banner -->
+            <div class="flood-risk-banner hidden" id="mapFloodRiskBanner" role="alert">
+              <span aria-hidden="true">⛈️</span>
+              <span id="mapFloodRiskText"></span>
+            </div>
+
+            <!-- Filter by Zone Bar -->
+            <div class="zone-filter-bar" id="mapZoneFilterBar" role="group" aria-label="Filter map by Jabalpur zone"></div>
+
+            <!-- Filter Bar & Legend -->
+            <div class="map-toolbar">
+              <div class="filter-pills" role="group" aria-label="Filter map pins by status">
+                <button type="button" class="filter-pill active" data-filter="all" data-i18n="filterAll">All</button>
+                <button type="button" class="filter-pill" data-filter="Overflowing">
+                  <span class="dot dot-red"></span>
+                  <span data-i18n="statusOverflowing">Overflowing</span>
+                </button>
+                <button type="button" class="filter-pill" data-filter="Collection Scheduled">
+                  <span class="dot dot-amber"></span>
+                  <span data-i18n="statusScheduled">Collection Scheduled</span>
+                </button>
+                <button type="button" class="filter-pill" data-filter="Cleared">
+                  <span class="dot dot-green"></span>
+                  <span data-i18n="statusCleared">Cleared</span>
+                </button>
+              </div>
+
+              <button type="button" class="btn btn-ghost btn-xs" id="recenterMapBtn" data-i18n="recenterBtn">
+                ⌖ Recenter Jabalpur
+              </button>
+            </div>
+
+            <!-- Interactive Leaflet Container -->
+            <div class="map-wrapper">
+              <div id="jabalpurMap" class="leaflet-map" aria-label="Interactive map of Jabalpur garbage hotspots"></div>
+
+              <!-- Admin Route Action Overlay directly on the Leaflet Map -->
+              <div class="map-route-overlay hidden" id="mapRouteOverlay">
+                <button type="button" class="btn btn-primary btn-sm route-gen-btn" id="generateRouteBtn">
+                  <span>🧭</span>
+                  <span data-i18n="generateRouteBtn">Generate Optimal Pickup Route</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Locality Quick-Jump Chips -->
+            <div class="locality-strip">
+              <span class="locality-strip-label" data-i18n="quickJumpLabel">Key Localities:</span>
+              <div class="locality-chips" id="localityQuickJump"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CITIZEN COMPLAINT & TRACKING PORTAL -->
+      <section class="view-panel" id="view-complaints" aria-labelledby="complaintsHeading">
+        <div class="complaints-layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="badge-row-inline">
+                  <span class="source-badge source-user" data-i18n="badgeUserShort">USER SUBMITTED</span>
+                  <span class="integrity-pill" data-i18n="antiFakeGuardBadge">🛡️ Geofence &amp; Anti-Spam Protected</span>
+                </div>
+                <h2 class="card-title" id="complaintsHeading" data-i18n="reportFormTitle">Report Uncollected Waste</h2>
+                <p class="card-subtitle" data-i18n="reportFormSubtitle">
+                  Submit a civic sanitation ticket to add a hotspot pin on the map and earn +25 Swachh Points.
+                </p>
+              </div>
+              <span class="reward-pill mono">+25 <span data-i18n="pointsShort">Pts</span></span>
+            </div>
+
+            <form id="complaintForm" class="civic-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="localitySelect" data-i18n="labelLocality">Jabalpur Locality (Geofenced) *</label>
+                  <input type="search" id="localitySearchInput" class="search-input locality-search-input" data-i18n-placeholder="searchLocalityPlaceholder" placeholder="Search 18 localities or zones (e.g. Ranjhi, Gwarighat)..." />
+                  <select id="localitySelect" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="wasteTypeSelect" data-i18n="labelWasteType">Waste Type *</label>
+                  <select id="wasteTypeSelect" required>
+                    <option value="Wet" data-i18n="wasteWet">Wet (Organic / Kitchen)</option>
+                    <option value="Dry" data-i18n="wasteDry">Dry (Plastic / Paper / Metal)</option>
+                    <option value="Construction" data-i18n="wasteConstruction">Construction &amp; Debris</option>
+                    <option value="Hazardous" data-i18n="wasteHazardous">Hazardous (E-waste / Medical / Chemical)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="landmarkInput" data-i18n="labelLandmark">Nearest Public Landmark (Optional)</label>
+                <input type="text" id="landmarkInput" data-i18n-placeholder="placeholderLandmark" placeholder="e.g., Near Russell Chowk or Main Market Road" maxlength="80" />
+                <p class="privacy-hint" data-i18n="privacyHint">🔒 Privacy-first: No phone numbers, emails, or home addresses are collected.</p>
+              </div>
+
+              <div class="form-group">
+                <div class="label-with-counter">
+                  <label for="descriptionInput" data-i18n="labelDescription">Description (Min 15 characters) *</label>
+                  <span class="char-counter mono" id="descCharCounter">0 / 15</span>
+                </div>
+                <textarea id="descriptionInput" rows="3" required data-i18n-placeholder="placeholderDescription" placeholder="Describe bin condition, street blockage, or urgency (minimum 15 chars)..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="photoInput" data-i18n="labelMockPhoto">Mandatory Waste Evidence Photo *</label>
+                <div class="upload-box" id="complaintUploadBox">
+                  <input type="file" id="photoInput" accept="image/*" class="sr-only-input" />
+                  <div class="upload-controls">
+                    <label for="photoInput" class="btn btn-outline btn-sm" data-i18n="choosePhotoBtn">📷 Choose Image</label>
+                    <button type="button" class="btn btn-ghost btn-sm" id="useSamplePhotoBtn" data-i18n="useSamplePhotoBtn">✨ Attach Sample Photo</button>
+                  </div>
+                  <div class="photo-preview-wrap hidden" id="complaintPhotoPreviewWrap">
+                    <img id="complaintPhotoPreview" alt="Uploaded waste report preview" />
+                    <button type="button" class="remove-photo-btn" id="removeComplaintPhotoBtn" aria-label="Remove photo">✕</button>
+                  </div>
+                  <p class="form-hint" id="complaintPhotoName" data-i18n="photoHint">Required: upload an image or attach a sample photo</p>
+                </div>
+              </div>
+
+              <div class="form-error hidden" id="complaintFormError" role="alert"></div>
+
+              <div class="duplicate-banner hidden" id="duplicateAlertBanner" role="alert">
+                <div class="duplicate-banner-content">
+                  <strong data-i18n="duplicateTitle">⚠️ Similar Active Report Detected Nearby (&lt;200m)</strong>
+                  <p id="duplicateAlertText"></p>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" id="upvoteExistingBtn" data-i18n="upvoteExistingBtn">
+                  👍 Upvote Existing Report
+                </button>
+              </div>
+
+              <div class="cooldown-banner hidden" id="cooldownBanner" role="status">
+                <span aria-hidden="true">⏳</span>
+                <span id="cooldownBannerText"></span>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg" id="submitComplaintBtn">
+                  <span data-i18n="submitComplaintBtn">Submit Complaint &amp; Pin on Map</span>
+                </button>
+              </div>
+            </form>
+
+            <div class="success-banner hidden" id="complaintSuccessBanner" role="status">
+              <div class="success-banner-content">
+                <strong id="successTrackingMsg"></strong>
+                <p id="successSubMsg"></p>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline" id="viewPinOnMapBtn" data-i18n="viewOnMapBtn">View on Map</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="heading-with-live">
+                  <h2 class="card-title" data-i18n="trackTitle">Track Complaints</h2>
+                  <span class="live-badge">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span data-i18n="liveLabel">LIVE</span>
+                  </span>
+                </div>
+                <p class="card-subtitle" data-i18n="trackSubtitle">
+                  Live status log of citizen-reported sanitation tickets across Jabalpur wards.
+                </p>
+              </div>
+              <div class="table-search-wrap">
+                <input type="search" id="complaintSearchInput" class="search-input" data-i18n-placeholder="searchComplaintsPlaceholder" placeholder="Search ID or locality..." />
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="complaints-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="colId">Tracking ID</th>
+                    <th data-i18n="colLocality">Locality</th>
+                    <th data-i18n="colWasteType">Waste Type</th>
+                    <th data-i18n="colStatus">Status</th>
+                    <th data-i18n="colVerification">Verification</th>
+                    <th data-i18n="colSource">Source</th>
+                    <th data-i18n="colTime">Submitted</th>
+                    <th data-i18n="colAction">Map</th>
+                  </tr>
+                </thead>
+                <tbody id="complaintsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: AI WASTE SORTER + INTERACTIVE 3D SMART BIN -->
+      <section class="view-panel" id="view-sorter" aria-labelledby="sorterHeading">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="badge-row-inline">
+                <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+              </div>
+              <h2 class="card-title" id="sorterHeading" data-i18n="sorterTitle">Smart Waste Sorter (Simulated AI)</h2>
+              <p class="card-subtitle" data-i18n="sorterSubtitle">
+                Select a sample waste item or upload an image to get instant segregation guidance and +10 Swachh Points (max 3/session).
+              </p>
+            </div>
+            <span class="reward-pill mono" id="sorterRewardPill">+10 <span data-i18n="pointsShort">Pts</span> (0/3)</span>
+          </div>
+
+          <!-- 4 Clickable Sample Presets -->
+          <div class="sorter-section">
+            <h3 class="section-label" data-i18n="presetsHeading">Quick Test Presets</h3>
+            <div class="presets-grid" id="sorterPresetsGrid"></div>
+          </div>
+
+          <div class="sorter-divider">
+            <span data-i18n="orDivider">OR UPLOAD YOUR OWN IMAGE</span>
+          </div>
+
+          <!-- Upload Zone + Interactive 3D Smart Bin + Simulated Result -->
+          <div class="sorter-workspace-3d">
+            <div class="sorter-upload-card">
+              <input type="file" id="sorterFileInput" accept="image/*" class="sr-only-input" />
+              <label for="sorterFileInput" class="dropzone" id="sorterDropzone">
+                <div class="dropzone-icon" aria-hidden="true">📸</div>
+                <div class="dropzone-title" data-i18n="sorterUploadTitle">Upload a photo of a waste item</div>
+                <div class="dropzone-sub" data-i18n="sorterUploadSub">PNG, JPG, WEBP — analyzed locally (zero paid APIs)</div>
+              </label>
+
+              <div class="sorter-preview-box hidden" id="sorterPreviewBox">
+                <img id="sorterPreviewImg" alt="Selected waste item preview" />
+                <div class="sorter-preview-caption" id="sorterPreviewCaption"></div>
+              </div>
+            </div>
+
+            <!-- Interactive Three.js 3D Rotating Smart Bin -->
+            <div class="bin-3d-card">
+              <div class="bin-3d-head">
+                <span class="bin-3d-title" data-i18n="bin3dTitle">Interactive 3D Smart Bin</span>
+                <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+              </div>
+              <div class="bin-3d-canvas-wrap" id="bin3dContainer" aria-label="Interactive 3D municipal dustbin visualizer"></div>
+              <div class="bin-3d-hint" id="bin3dStatusText" data-i18n="bin3dHint">Drag to rotate • Classifying opens lid &amp; drops item</div>
+            </div>
+
+            <!-- AI Result Card -->
+            <div class="sorter-result-card" id="sorterResultCard" aria-live="polite">
+              <div class="sorter-empty-state" id="sorterEmptyState">
+                <div class="empty-icon" aria-hidden="true">🤖</div>
+                <h4 data-i18n="sorterReadyTitle">Ready to Classify</h4>
+                <p data-i18n="sorterReadyDesc">Click one of the 4 sample presets above or upload an image to see the 3D Smart Bin animate and display disposal instructions.</p>
+              </div>
+
+              <div class="sorter-loading hidden" id="sorterLoadingState">
+                <div class="spinner" aria-hidden="true"></div>
+                <p data-i18n="sorterAnalyzing">Analyzing waste material locally...</p>
+              </div>
+
+              <div class="sorter-output hidden" id="sorterOutputState">
+                <div class="bin-banner" id="binBanner">
+                  <div class="bin-icon-badge" id="binIconBadge">♻️</div>
+                  <div>
+                    <div class="bin-label" id="binColorLabel">Blue Bin</div>
+                    <div class="bin-category" id="wasteCategoryLabel">Dry / Recyclable</div>
+                  </div>
+                  <div class="confidence-pill mono" id="confidenceBadge">96% Match</div>
+                </div>
+
+                <div class="result-details">
+                  <div class="result-item-name" id="resultItemTitle"></div>
+                  <h4 class="instructions-heading" data-i18n="disposalHeading">Disposal Instructions</h4>
+                  <p class="instructions-text" id="disposalInstructionsText"></p>
+                  <div class="jabalpur-tip" id="jabalpurLocalTip"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Bin Reference Guide -->
+          <div class="bin-guide-grid">
+            <div class="bin-guide-card bin-blue-card">
+              <div class="bin-swatch swatch-blue"></div>
+              <div>
+                <h4 data-i18n="binBlueTitle">Blue Bin — Dry / Recyclable</h4>
+                <p data-i18n="binBlueDesc">Plastics, cardboard, paper, metal cans, glass bottles (clean &amp; dry).</p>
+              </div>
+            </div>
+            <div class="bin-guide-card bin-green-card">
+              <div class="bin-swatch swatch-green"></div>
+              <div>
+                <h4 data-i18n="binGreenTitle">Green Bin — Wet / Compostable</h4>
+                <p data-i18n="binGreenDesc">Vegetable peels, food leftovers, garden leaves, tea &amp; coffee grounds.</p>
+              </div>
+            </div>
+            <div class="bin-guide-card bin-red-card">
+              <div class="bin-swatch swatch-red"></div>
+              <div>
+                <h4 data-i18n="binRedTitle">Red Bin — Hazardous</h4>
+                <p data-i18n="binRedDesc">Batteries, e-waste, bulbs, medical waste, paint &amp; chemical containers.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ADMIN ROUTE OPTIMIZER -->
+      <section class="view-panel" id="view-admin" aria-labelledby="adminHeading">
+        <div class="admin-layout">
+          <div class="card admin-intro-card">
+            <div class="card-header admin-card-header">
+              <div>
+                <div class="badge-row-inline">
+                  <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+                </div>
+                <div class="admin-eyebrow" data-i18n="adminEyebrow">Simulated Dispatch Operations</div>
+                <div class="heading-with-live">
+                  <h2 class="card-title" id="adminHeading" data-i18n="adminTitle">Municipal Sanitation Route Optimizer</h2>
+                  <span class="live-badge">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span data-i18n="liveLabel">LIVE</span>
+                  </span>
+                  <span class="sync-alert-pill hidden" id="adminNewSyncBadge" data-i18n="newSyncArrived">New Report Synced</span>
+                </div>
+                <p class="card-subtitle" data-i18n="adminSubtitle">
+                  Simulated truck dispatch from depot (23.1686, 79.9318) along the shortest path through active Overflowing hotspots.
+                </p>
+              </div>
+              <div class="admin-header-actions">
+                <div class="admin-zone-select-wrap">
+                  <label for="adminRouteZoneSelect" class="sr-only-input" data-i18n="adminRouteZoneLabel">Dispatch Zone:</label>
+                  <select id="adminRouteZoneSelect" class="admin-zone-select" aria-label="Select dispatch zone"></select>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="markRouteClearedBtn" disabled>
+                  <span>✓</span>
+                  <span data-i18n="markClearedBtn">Mark Route Cleared</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="route-summary-box" id="routeSummaryBox" aria-live="polite">
+              <div class="route-empty-state" id="routeEmptyState">
+                <div class="route-empty-icon" aria-hidden="true">🚛</div>
+                <div>
+                  <h3 data-i18n="routeEmptyTitle">No Active Pickup Route Generated</h3>
+                  <p id="routeEmptyDesc" data-i18n="routeEmptyDesc">
+                    Click "Generate Optimal Pickup Route" on the Jabalpur map below to calculate the shortest dispatch sequence from JMC Depot.
+                  </p>
+                </div>
+              </div>
+
+              <div class="route-results hidden" id="routeResultsState">
+                <div class="route-stats-grid">
+                  <div class="route-stat">
+                    <span class="route-stat-label" data-i18n="routeTotalStopsLabel">Total Overflowing Stops</span>
+                    <strong class="route-stat-value mono" id="routeStopsValue">0</strong>
+                  </div>
+                  <div class="route-stat">
+                    <span class="route-stat-label" data-i18n="routeDistanceLabel">Estimated Distance</span>
+                    <strong class="route-stat-value mono" id="routeDistanceValue">0 km</strong>
+                  </div>
+                  <div class="route-stat">
+                    <span class="route-stat-label" data-i18n="routeFuelSavedLabel">Estimated Fuel Saved</span>
+                    <strong class="route-stat-value route-stat-green mono" id="routeFuelSavedValue">0%</strong>
+                  </div>
+                </div>
+
+                <div class="route-steps-section">
+                  <div class="route-steps-head">
+                    <h3 class="section-label" data-i18n="routeOrderHeading">Step-by-Step Pickup Order</h3>
+                    <span class="route-truck-pill hidden" id="routeTruckBadge"></span>
+                  </div>
+                  <ol class="route-steps-list" id="routeStepsList"></ol>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="adminMapMount"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CITY IMPACT & 3D JABALPUR DIGITAL TWIN -->
+      <section class="view-panel" id="view-impact" aria-labelledby="impactHeading">
+        <div class="bento-grid impact-bento">
+          <!-- Interactive 3D Jabalpur City & Ward Hotspot Twin (12 cols) -->
+          <div class="bento-span-12 card twin-3d-card" id="digitalTwin3dCard">
+            <div class="card-header">
+              <div>
+                <div class="badge-row-inline">
+                  <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+                  <span class="integrity-pill" data-i18n="twinControlsHint">🖱️ Drag to rotate • Scroll to zoom • Click any 3D zone</span>
+                </div>
+                <h2 class="card-title" data-i18n="twinTitle">Jabalpur 3D Civic Digital Twin (Three.js)</h2>
+                <p class="card-subtitle" data-i18n="twinSubtitle">
+                  Stylized 3D terrain of Jabalpur's 5 zones, glowing Narmada River ribbon, and live status towers scaling with overflowing reports.
+                </p>
+              </div>
+              <div class="twin-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="sim3dTruckBtn" data-i18n="sim3dTruckBtn">
+                  🚛 Simulate 3D Truck Dispatch
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="reset3dCameraBtn" data-i18n="reset3dCameraBtn">
+                  ⌖ Reset 3D View
+                </button>
+              </div>
+            </div>
+
+            <div class="twin-3d-stage">
+              <div id="city3dContainer" class="city-3d-canvas-wrap" aria-label="Interactive 3D Digital Twin of Jabalpur"></div>
+
+              <!-- 3D Camera Preset Bar (Top Right) -->
+              <div class="twin-camera-presets" id="twinCameraPresets" role="group" aria-label="3D Camera Angles">
+                <button type="button" class="twin-hud-btn active" data-cam-preset="overview" data-i18n="twinPresetOverview">Overview</button>
+                <button type="button" class="twin-hud-btn" data-cam-preset="narmada" data-i18n="twinPresetNarmada">Narmada River</button>
+                <button type="button" class="twin-hud-btn" data-cam-preset="topdown" data-i18n="twinPresetTop">Top-Down</button>
+              </div>
+
+              <!-- 3D Zone Quick-Jump + Legend Bar (Bottom Overlay) -->
+              <div class="twin-hud-bottom">
+                <div class="twin-zone-pills" id="twinZoneQuickBar" role="group" aria-label="Focus 3D Jabalpur Zone">
+                  <button type="button" class="twin-hud-btn active" data-twin-zone="all" data-i18n="twinAllZonesBtn">All Zones</button>
+                  <button type="button" class="twin-hud-btn" data-twin-zone="west">West</button>
+                  <button type="button" class="twin-hud-btn" data-twin-zone="central">Central</button>
+                  <button type="button" class="twin-hud-btn" data-twin-zone="south">South</button>
+                  <button type="button" class="twin-hud-btn" data-twin-zone="north">North</button>
+                  <button type="button" class="twin-hud-btn" data-twin-zone="vijay_nagar">Vijay Nagar</button>
+                </div>
+
+                <div class="twin-legend-pill" aria-label="3D Map Legend">
+                  <span class="twin-legend-item"><span class="twin-dot twin-dot-red"></span><span data-i18n="twinLegendOverflow">Overflow</span></span>
+                  <span class="twin-legend-item"><span class="twin-dot twin-dot-amber"></span><span data-i18n="twinLegendScheduled">Scheduled</span></span>
+                  <span class="twin-legend-item"><span class="twin-dot twin-dot-green"></span><span data-i18n="twinLegendCleared">Cleared</span></span>
+                  <span class="twin-legend-item"><span class="twin-dot twin-dot-river"></span><span data-i18n="twinLegendRiver">Narmada</span></span>
+                </div>
+              </div>
+
+              <!-- Floating Glassmorphism Zone Inspection Card -->
+              <div class="twin-zone-popup hidden" id="twinZonePopup" role="dialog" aria-live="polite">
+                <div class="twin-popup-head">
+                  <strong id="twinPopupZoneName">West &amp; Shakti Nagar Zone</strong>
+                  <button type="button" class="twin-popup-close" id="closeTwinPopupBtn" aria-label="Close zone card">✕</button>
+                </div>
+                <div class="twin-popup-sub mono" id="twinPopupAltName">पश्चिम व शक्ति नगर ज़ोन</div>
+                <div class="twin-popup-metrics">
+                  <div><span data-i18n="twinCleanlinessLabel">Cleanliness Score:</span> <strong class="mono" id="twinPopupScore">84%</strong></div>
+                  <div><span data-i18n="twinOverflowLabel">Overflowing Reports:</span> <strong class="mono" id="twinPopupOverflow">2</strong></div>
+                  <div><span data-i18n="twinClearedLabel">Cleared Zones:</span> <strong class="mono" id="twinPopupCleared">1</strong></div>
+                  <div class="twin-popup-areas"><span data-i18n="twinLocalitiesLabel">Wards / Areas:</span> <span id="twinPopupLocalities">Badanpur, Shakti Nagar, Garha</span></div>
+                </div>
+                <button type="button" class="btn btn-outline btn-xs twin-popup-map-btn" id="twinPopupMapBtn" data-i18n="twinPopupView2dBtn">
+                  Open on 2D Map →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ward Impact Summary Card + Zone Filter (12 cols) -->
+          <div class="bento-span-12 card">
+            <div class="card-header">
+              <div>
+                <div class="badge-row-inline">
+                  <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+                </div>
+                <div class="admin-eyebrow" data-i18n="impactEyebrow">Simulated Municipal Analytics</div>
+                <h2 class="card-title" id="impactHeading" data-i18n="impactTitle">Jabalpur Ward Impact Dashboard</h2>
+                <p class="card-subtitle" data-i18n="impactZoneSubtitle">
+                  Monthly collection efficiency across all 5 Jabalpur zones &amp; waste composition.
+                </p>
+              </div>
+            </div>
+
+            <div class="zone-filter-bar" id="impactZoneFilterBar" role="group" aria-label="Filter City Impact by Jabalpur zone"></div>
+
+            <div class="impact-stats-grid">
+              <article class="impact-stat-card">
+                <div class="impact-stat-icon impact-icon-green" aria-hidden="true">✅</div>
+                <div>
+                  <div class="impact-stat-label" data-i18n="impactClearedLabel">Total Hotspots Cleared</div>
+                  <div class="impact-stat-value mono" id="impactClearedValue">4</div>
+                  <div class="impact-stat-sub" data-i18n="impactClearedSub">Simulated clean pins on map</div>
+                  <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+                </div>
+              </article>
+
+              <article class="impact-stat-card">
+                <div class="impact-stat-icon impact-icon-teal" aria-hidden="true">⏱️</div>
+                <div>
+                  <div class="impact-stat-label" data-i18n="impactPickupLabel">Average Pickup Time</div>
+                  <div class="impact-stat-value mono" id="impactPickupValue">3.6 hrs</div>
+                  <div class="impact-stat-sub" data-i18n="impactPickupSub">Simulated dispatch turnaround</div>
+                  <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+                </div>
+              </article>
+
+              <article class="impact-stat-card">
+                <div class="impact-stat-icon impact-icon-amber" aria-hidden="true">👥</div>
+                <div>
+                  <div class="impact-stat-label" data-i18n="impactReportersLabel">Active Citizen Reporters</div>
+                  <div class="impact-stat-value mono" id="impactReportersValue">128</div>
+                  <div class="impact-stat-sub" data-i18n="impactReportersSub">Simulated baseline + session reports</div>
+                  <span class="source-badge source-sim" id="impactReportersSourceBadge" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Charts Grid (7 + 5 Bento cols) -->
+          <div class="bento-span-7 card chart-card">
+            <div class="chart-card-head">
+              <div class="chart-head-row">
+                <h3 class="chart-title" data-i18n="barChartTitle">Monthly Waste Collection Efficiency (%)</h3>
+                <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+              </div>
+              <p class="chart-subtitle" data-i18n="barChartSubtitle">Simulated comparison across all 5 Jabalpur zones</p>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="zoneEfficiencyChart" aria-label="Bar chart of monthly waste collection efficiency across Jabalpur zones"></canvas>
+            </div>
+          </div>
+
+          <div class="bento-span-5 card chart-card">
+            <div class="chart-card-head">
+              <div class="chart-head-row">
+                <h3 class="chart-title" data-i18n="doughnutChartTitle">Reported Waste Type Breakdown</h3>
+                <span class="source-badge source-sim" id="doughnutSourceBadge" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+              </div>
+              <p class="chart-subtitle" data-i18n="doughnutChartSubtitle">Simulated baseline + live session reports</p>
+            </div>
+            <div class="chart-canvas-wrap chart-canvas-doughnut">
+              <canvas id="wasteBreakdownChart" aria-label="Doughnut chart of reported waste types"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MOBILE VIEW 6: ECO-REWARDS MIRROR -->
+      <section class="view-panel" id="view-rewards" aria-labelledby="mobileRewardsHeading">
+        <div id="mobileRewardsMount"></div>
+      </section>
+
+    </main>
+
+    <!-- Desktop Sidebar: Civic Rank Card, Rewards Store & Ward Leaderboard -->
+    <aside class="rewards-sidebar" id="rewardsSidebar" aria-label="Citizen Eco-Rewards Tracker">
+      <div class="card rewards-card" id="rewardsCard">
+        <div class="rewards-hero">
+          <div class="rewards-hero-top">
+            <span class="rewards-eyebrow" data-i18n="rewardsTitle">Civic Rank Card</span>
+            <span class="citizen-rank-pill" id="citizenRankBadge">🌱 Level 1 • Swachh Rookie</span>
+          </div>
+          <div class="points-display">
+            <span class="points-number mono" id="sidebarPointsValue">120</span>
+            <span class="points-unit" data-i18n="swachhPointsLabel">Swachh Points</span>
+            <span class="lifetime-xp-pill mono hidden" id="lifetimeXpPill">XP: 120</span>
+          </div>
+          <p class="rewards-earn-hint" data-i18n="rewardsEarnHint">
+            +25 Report • +10 AI Sort (3/session) • +5 Upvote • +50 Cleared Bonus
+          </p>
+
+          <div class="progress-wrap">
+            <div class="progress-label-row">
+              <span id="nextRankPromptText">Next: Ward Guardian (150)</span>
+              <span class="mono" id="milestoneProgressText">120 / 150</span>
+            </div>
+            <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="150" aria-valuenow="120" id="pointsProgressBar">
+              <div class="progress-fill" id="pointsProgressFill" style="width: 80%;"></div>
+            </div>
+            <div class="rank-tiers-mini" id="rankTiersStrip"></div>
+          </div>
+        </div>
+
+        <div class="rewards-body">
+          <div class="points-log-section">
+            <button type="button" class="points-log-toggle" id="togglePointsLogBtn" aria-expanded="false">
+              <span data-i18n="pointsLogTitle">📜 Points Activity Log</span>
+              <span class="points-log-meta">
+                <span class="points-activity-pill mono" id="activityCountLabel">0 actions</span>
+                <span id="pointsLogChevron">▾</span>
+              </span>
+            </button>
+            <ul class="points-log-list hidden" id="pointsActivityLogList"></ul>
+          </div>
+
+          <div class="rewards-section-header">
+            <h3 data-i18n="redeemBadgesTitle">Redeem Rewards Store</h3>
+            <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+          </div>
+
+          <div class="badges-list" id="rewardsBadgesList"></div>
+
+          <div class="leaderboard-section">
+            <div class="rewards-section-header">
+              <h3 data-i18n="leaderboardTitle">Top Cleanest &amp; Most Active Wards</h3>
+              <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+            </div>
+            <div class="home-ward-row">
+              <label for="homeWardSelect" data-i18n="myHomeWardLabel">My Ward:</label>
+              <select id="homeWardSelect" class="home-ward-select"></select>
+            </div>
+            <ol class="leaderboard-list" id="wardLeaderboardList"></ol>
+          </div>
+
+          <div class="rewards-footer">
+            <button type="button" class="btn btn-ghost btn-xs" id="resetDemoBtn" data-i18n="resetDemoBtn">
+              ↺ Reset Demo Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Simulated Volunteer Certificate Modal -->
+  <div class="modal-backdrop hidden" id="certificateModal" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="badge-row-inline">
+          <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeCertModalBtn" aria-label="Close certificate preview">✕</button>
+      </div>
+      <div class="certificate-frame" id="certificateFrame">
+        <div class="cert-emblem">🏆</div>
+        <div class="cert-eyebrow" data-i18n="certEyebrow">PROJECT SWACHH: JABALPUR • PROTOTYPE RECOGNITION</div>
+        <h2 class="cert-title" id="certModalTitle" data-i18n="certHeading">Digital "Swachh Jabalpur" Volunteer Certificate</h2>
+        <p class="cert-subtitle" data-i18n="certAwardedText">Presented for active simulated civic participation in waste segregation and hotspot reporting.</p>
+        <div class="cert-details-grid">
+          <div><strong data-i18n="certRankLabel">Civic Rank:</strong> <span id="certRankValue">Swachh Rookie</span></div>
+          <div><strong data-i18n="certWardLabel">Home Ward:</strong> <span id="certWardValue">Shakti Nagar</span></div>
+          <div><strong data-i18n="certIdLabel">Simulated ID:</strong> <span class="mono" id="certSimIdValue">SWJ-CERT-2026-104</span></div>
+          <div><strong data-i18n="certPointsLabel">Lifetime XP:</strong> <span class="mono" id="certPointsValue">350 Pts</span></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="downloadCertBtn" data-i18n="downloadCertBtn">⬇️ Download Badge (SVG)</button>
+        <button type="button" class="btn btn-primary btn-sm" id="printCertBtn" data-i18n="printCertBtn">🖨️ Print Certificate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Structured Multi-Column SaaS Footer -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="app-footer-grid">
+      <div class="footer-col-brand">
+        <div class="footer-brand-row">
+          <span class="footer-brand" data-i18n="footerTitle">Project Swachh: Jabalpur</span>
+          <span class="live-badge">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span data-i18n="liveLabel">LIVE</span>
+          </span>
+        </div>
+        <p class="footer-desc" data-i18n="footerDisclaimer">
+          Simulated prototype data • Zero personal identifiable information (PII) collected or stored.
+        </p>
+        <div class="footer-source-badges">
+          <span class="source-badge source-live" data-i18n="badgeLivePublic">LIVE PUBLIC DATA</span>
+          <span class="source-badge source-user" data-i18n="badgeUserShort">USER SUBMITTED</span>
+          <span class="source-badge source-sim" data-i18n="badgeSimShort">PROTOTYPE SIMULATION</span>
+        </div>
+      </div>
+
+      <div class="footer-col-links">
+        <h4 class="footer-col-heading" data-i18n="footerQuickNavHeading">Quick Navigation</h4>
+        <div class="footer-nav-links">
+          <button type="button" class="footer-link-btn" data-footer-tab="home" data-i18n="tabHome">Home</button>
+          <button type="button" class="footer-link-btn" data-footer-tab="map" data-i18n="tabMap">Hotspot Map</button>
+          <button type="button" class="footer-link-btn" data-footer-tab="complaints" data-i18n="tabComplaints">Report Waste</button>
+          <button type="button" class="footer-link-btn" data-footer-tab="sorter" data-i18n="tabSorter">AI Sorter</button>
+          <button type="button" class="footer-link-btn" data-footer-tab="admin" data-i18n="tabAdmin">Admin Route</button>
+          <button type="button" class="footer-link-btn" data-footer-tab="impact" data-i18n="tabImpact">City Impact</button>
+        </div>
+      </div>
+
+      <div class="footer-col-actions">
+        <h4 class="footer-col-heading" data-i18n="footerDemoControlsHeading">Presentation Controls</h4>
+        <p class="footer-reset-hint" data-i18n="footerResetHint">Restore baseline hotspots, reports, and 120 Swachh Points between demos.</p>
+        <button type="button" class="btn btn-outline btn-sm footer-reset-btn" id="footerResetDemoBtn" data-i18n="resetDemoBtn">
+          ↺ Reset Demo Data
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Leaflet, Chart.js & Three.js CDNs -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" crossorigin="anonymous"></script>
+
+  <script src="translations.js"></script>
+  <script src="data.js"></script>
+  <script src="twin3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
